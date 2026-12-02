@@ -1,0 +1,30 @@
+---
+import Studio from '../../layouts/Studio.astro'
+import { href } from '../../href'
+import { formatDate, posts } from '../../blog'
+
+const all = await posts()
+---
+
+<Studio title="Blog · Tlapalli" description="Notes from Tlapalli: what we build into Ollin and our games, why, and what it measures.">
+  <section class="section">
+    <div class="wrap blog">
+      <header class="section-head">
+        <span class="eyebrow">Blog</span>
+        <h2>Notes from the studio</h2>
+        <p>What goes into Ollin and our games, why, and what the benchmarks say. <a href={href('/blog/rss.xml')}>RSS</a></p>
+      </header>
+      <ul class="post-list">
+        {all.map((p) => (
+          <li class="card">
+            <a href={href(`/blog/${p.id}/`)}>
+              <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+              <h3>{p.data.title}</h3>
+              <p>{p.data.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Studio>
