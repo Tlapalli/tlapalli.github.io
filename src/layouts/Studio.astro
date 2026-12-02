@@ -16,6 +16,7 @@ const nav = [
   { label: 'Games', href: href('/#games') },
   { label: 'Ollin engine', href: href('/ollin/') },
   { label: 'Docs', href: href('/docs/getting-started/') },
+  { label: 'Blog', href: href('/blog/') },
   { label: 'Studio', href: href('/#studio') },
 ]
 ---
@@ -35,6 +36,7 @@ const nav = [
     <meta property="og:image" content={ogUrl} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="application/rss+xml" title="Tlapalli blog" href={href('/blog/rss.xml')} />
   </head>
   <body>
     <header class="topbar">
@@ -62,6 +64,7 @@ const nav = [
         <div class="footer-links">
           <a href={href('/ollin/')}>Ollin engine</a>
           <a href={href('/docs/getting-started/')}>Docs</a>
+          <a href={href('/blog/')}>Blog</a>
           <a href="https://github.com/Tlapalli">GitHub</a>
           <a href="https://www.npmjs.com/package/@tlapalli/ollin">npm</a>
         </div>

@@ -316,3 +316,109 @@ canvas:focus-visible {
     transition: none;
   }
 }
+
+/* Blog */
+.post-list {
+  list-style: none;
+  padding: 0;
+  margin: 2.5rem 0 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.post-list a {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.5rem 1.75rem;
+  text-decoration: none;
+}
+
+.post-list a:hover h3 {
+  color: var(--cempa);
+}
+
+.post-list time,
+.post > time {
+  color: var(--ink-3);
+  font-size: 0.9rem;
+}
+
+.post-list p {
+  color: var(--ink-2);
+}
+
+.post {
+  max-width: 72ch;
+}
+
+.post h1 {
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+  margin: 1rem 0 0.75rem;
+}
+
+.post h2 {
+  font-size: 1.4rem;
+  margin: 2.75rem 0 1rem;
+}
+
+.post p,
+.post ul,
+.post ol,
+.post table,
+.post pre {
+  margin: 0 0 1.15rem;
+}
+
+.post > time {
+  display: block;
+  margin-bottom: 2.25rem;
+}
+
+.post a {
+  color: var(--cempa);
+}
+
+.post code {
+  font-size: 0.9em;
+}
+
+.post :not(pre) > code {
+  background: var(--night-3);
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+}
+
+.post pre {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  font-size: 0.92rem;
+}
+
+.post table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  display: block;
+  overflow-x: auto;
+}
+
+.post th,
+.post td {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.post th {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* Code blocks come from Starlight's Expressive Code, whose stylesheet only loads on docs pages: color each token with
+   its dark-theme variable. */
+.post pre span {
+  color: var(--0);
+}

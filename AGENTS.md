@@ -13,6 +13,7 @@ npm run build    # must pass before calling a change done
 
 - `src/pages/index.astro`: studio home (hero, games, tools, studio). `src/pages/ollin/index.astro`: the engine's product page. Both use `src/layouts/Studio.astro` and `src/styles/studio.css`.
 - `src/content/docs/docs/`: the engine's user docs, rendered by Starlight at `/docs/` (theme in `src/styles/docs.css`).
+- `src/content/blog/`: studio blog posts, one Markdown file each (`title`, `description`, `date`); the file name is the URL (`/blog/<name>/`). `src/pages/blog/` renders them with the studio layout, plus `rss.xml`.
 - `src/assets/art/`: key art, generated in codex style (see `.specs/art/brief.md` locally for the art direction). Import images through `astro:assets` `<Image>` so they ship as resized WebP.
 - Build every internal link with `href()` from `src/href.ts`, so the site keeps working if it is ever served under a base path. Links inside docs pages are relative (`../guide/#camera`).
 
