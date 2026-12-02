@@ -33,12 +33,12 @@ my-game/
 ## `main.ts`: the game and its plugins
 
 ```ts
-const game = await createGame({ canvas, plugins: [webgl2(), input()] })
+const game = await createGame({ canvas, size: 'auto', plugins: [webgl2(), input()] })
 await game.scene(play)
 game.start()
 ```
 
-`createGame` makes an empty game. Everything else comes from plugins: `webgl2()` draws sprites, `input()` reads the keyboard, mouse, touch and gamepads. Add `audio()` for sound and `rapier()` (from `@tlapalli/ollin/rapier`) for physics when you need them.
+`createGame` makes an empty game. `size: 'auto'` makes it fill the canvas on the page, sharp on phones and HiDPI screens; see [Size and HiDPI](../guide/#size-and-hidpi) in the guide. Everything else comes from plugins: `webgl2()` draws sprites, `input()` reads the keyboard, mouse, touch and gamepads. Add `audio()` for sound and `rapier()` (from `@tlapalli/ollin/rapier`) for physics when you need them.
 
 `game.scene(play)` runs your scene, and `game.start()` starts the frame loop.
 

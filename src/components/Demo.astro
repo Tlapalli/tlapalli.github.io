@@ -46,15 +46,13 @@ const labels: Record<DemoGame, string> = {
     const hint = demo.querySelector('.demo-hint')!
     const hints = JSON.parse(demo.dataset.hints!)
     const labels = JSON.parse(demo.dataset.labels!)
-    canvas.width = canvas.clientWidth * devicePixelRatio
-    canvas.height = canvas.clientHeight * devicePixelRatio
     // Arrow keys, space and enter play the game instead of scrolling the page while the game has focus.
     canvas.addEventListener('keydown', (e) => {
       if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Enter') e.preventDefault()
     })
     canvas.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }))
     const starter = demo.dataset.game === 'starter'
-    const game = await createGame({ canvas, plugins: [webgl2({ background: [0.07, 0.05, 0.09, 1] }), input(), ...(starter ? [] : [audio()])] })
+    const game = await createGame({ canvas, size: 'auto', plugins: [webgl2({ background: [0.07, 0.05, 0.09, 1] }), input(), ...(starter ? [] : [audio()])] })
     const renderer = game.get(Renderer)
     let playing = Promise.resolve()
     const play = (name: string) =>
