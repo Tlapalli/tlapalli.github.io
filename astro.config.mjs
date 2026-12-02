@@ -3,10 +3,11 @@ import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
 import starlightTypeDoc, { typeDocSidebarGroup } from 'starlight-typedoc'
 
-// GitHub Pages org site (repo Tlapalli/tlapalli.github.io). With a custom domain, change `site` (and add public/CNAME).
+// GitHub Pages org site (repo Tlapalli/tlapalli.github.io) on the custom domain tlapalli.studio. The domain is set in the
+// repo's Pages settings: deploys from a workflow ignore public/CNAME.
 // Pages build links with `href()`, so a `base` path would also work if the site ever moves under one.
 export default defineConfig({
-  site: 'https://tlapalli.github.io',
+  site: 'https://tlapalli.studio',
   integrations: [
     starlight({
       title: 'Ollin docs',
