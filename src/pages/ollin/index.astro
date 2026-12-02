@@ -9,7 +9,7 @@ import glyph from '../../assets/brand/ollin.png'
 
 const sample = `import { createGame, defineComponent, f32, input, Position, Renderer, Sprite, webgl2 } from '@tlapalli/ollin'
 
-const game = await createGame({ canvas, plugins: [webgl2(), input()] })
+const game = await createGame({ canvas, size: 'auto', plugins: [webgl2(), input()] })
 const texture = await game.get(Renderer).loadTexture('xolo.png')
 const Velocity = defineComponent({ x: f32, y: f32 })
 

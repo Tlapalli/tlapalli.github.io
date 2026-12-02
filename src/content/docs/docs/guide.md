@@ -11,7 +11,7 @@ How each part of Ollin works, with the code to use it. New here? Start with [Get
 import { audio, createGame, devtools, input, webgl2 } from '@tlapalli/ollin'
 import { rapier } from '@tlapalli/ollin/rapier'
 
-const game = await createGame({ canvas, plugins: [webgl2(), input(), audio(), rapier()] })
+const game = await createGame({ canvas, size: 'auto', plugins: [webgl2(), input(), audio(), rapier()] })
 ```
 
 A plugin is a function `(game) => void` (or `async`). It registers **resources** (the renderer, the input state, the physics world) and **systems**. Get a resource with its token:
@@ -171,7 +171,7 @@ world.spawn(
 
   ```ts
   // A dark band behind the HUD, and a boss health bar you shrink by changing its width.
-  world.spawn([Position, { x: canvas.width / 2, y: 20, z: HUD }], [Sprite, { w: canvas.width, h: 40, tint: 0x0b0a0c, alpha: 0.6 }])
+  world.spawn([Position, { x: game.width / 2, y: 20, z: HUD }], [Sprite, { w: game.width, h: 40, tint: 0x0b0a0c, alpha: 0.6 }])
   const bar = world.spawn([Position, { x: 400, y: 20, z: HUD }], [Sprite, { w: 200, h: 8, tint: 0x7a4fa0 }])
   Sprite.w[bar] = 200 * (hp / maxHp)
   ```
@@ -186,6 +186,19 @@ Animation.once[e] = 1     // play once and hold the last frame
 ```
 
 With an [atlas](#assets), Aseprite tags are ready-made animations: `[Animation, hero.tags.run]`.
+
+## Size and HiDPI
+
+`size` decides how big the game is and how it fits the page. Size the `<canvas>` with CSS (`width: 100%; height: 100%` fills the window):
+
+```ts
+createGame({ canvas, size: 'auto', plugins })                      // the canvas's size on the page
+createGame({ canvas, size: { width: 1280, height: 720 }, plugins }) // always 1280 x 720, scaled to fit, with bars
+```
+
+Either way the canvas renders at the screen's full resolution, so it is sharp on phones and HiDPI screens, and it follows resizes and rotations. The game works in **screen pixels**: `game.width` and `game.height`, screen layers, clip rectangles and `input.pointer` all use them, so a HUD at `x: 16` sits 16 pixels from the edge on every screen. To turn a point from a DOM event into screen pixels, use `game.toScreen(e.clientX, e.clientY)`.
+
+Without `size`, the game draws the canvas's own `width` and `height` as they are and you size it yourself.
 
 ## Drawing order, 2.5D and screen layers
 
@@ -205,7 +218,7 @@ Put everything that should interleave (characters, trees, walls) on that one lay
 renderer.additive.add(5) // sprites and particles on z = 5 glow
 ```
 
-**Screen layers** ignore the camera and use canvas pixels, for HUDs and menus that stay put while the world scrolls:
+**Screen layers** ignore the camera and use screen pixels, for HUDs and menus that stay put while the world scrolls:
 
 ```ts
 renderer.screen.add(100)
@@ -221,7 +234,7 @@ camera.zoom = 2
 const point = camera.toWorld(input.pointer.x, input.pointer.y) // screen → world
 ```
 
-By default the camera shows world pixels 1:1 with canvas pixels, with (0, 0) at the top left. To fit a fixed-size level on any screen, set `camera.zoom = Math.min(canvas.width / W, canvas.height / H)` and center the camera on the level.
+By default the camera shows world pixels 1:1 with screen pixels, with (0, 0) at the top left. To fit a fixed-size level on any screen, set `camera.zoom = Math.min(game.width / W, game.height / H)` and center the camera on the level, or give the game a fixed [size](#size-and-hidpi).
 
 ## Text
 
@@ -272,7 +285,7 @@ input.keys.has('KeyA')             // held (KeyboardEvent.code)
 input.pressed.has('Space')         // went down this frame
 input.pressed.has('Pointer')       // click or tap this frame
 input.pressed.has('Button0')       // gamepad button this frame (any pad)
-input.pointer                      // { x, y, down } in canvas pixels, the last pointer that moved
+input.pointer                      // { x, y, down } in screen pixels, the last pointer that moved
 input.pointers                     // Map of every pressed finger: multi-touch
 input.gamepads[0]?.axes[0]         // left stick, -1 to 1 (standard mapping)
 ```
