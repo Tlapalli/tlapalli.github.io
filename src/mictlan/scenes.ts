@@ -13,6 +13,7 @@ import {
   Input,
   Interpolate,
   loadTilemap,
+  type TilemapAsset,
   Position,
   Renderer,
   spawnText,
@@ -62,12 +63,14 @@ const Shard = defineComponent({ vy: f32 })
 
 // The site serves the assets from public/games/mictlan/ so the Tiled map can find its tilesets by name.
 const url = (file: string) => new URL(`${import.meta.env.BASE_URL}games/mictlan/${file}`, location.href).href
+let level: Promise<TilemapAsset> | undefined
 const art = (file: string, w: number, h: number) => [url(file), { frameWidth: w, frameHeight: h, filter: 'nearest' }] as const
 
 async function load(game: Game) {
   const renderer = game.get(Renderer)
   const [map, textures, sounds, font] = await Promise.all([
-    loadTilemap(game, url('map.tmj')),
+    // The map loads once; every scene (restarts too) spawns its own copy.
+    (level ??= loadTilemap(game, url('map.tmj'))).then((l) => l.spawn()),
     renderer.loadTextures({
       hero: art('hero.png', 24, 24),
       skeleton: art('skeleton.png', 16, 24),
@@ -82,7 +85,7 @@ async function load(game: Game) {
       tiles: art('tiles.png', 16, 16),
       spark: url('spark.png'),
     }),
-    game.get(Audio).load({
+    game.get(Audio).loadSounds({
       swing: url('swing.wav'),
       hit: url('hit.wav'),
       break: url('break.wav'),
@@ -98,7 +101,7 @@ async function load(game: Game) {
   renderer.screen.add(PANELS)
   const ui = game.height / 360
   const text = (value: string, options: TextOptions) =>
-    spawnText(game.world, font, value, { z: HUD, align: 'center', ...options, x: (options.x ?? 0) * ui, y: (options.y ?? 0) * ui, size: (options.size ?? 12) * ui })
+    spawnText(game, font, value, { z: HUD, align: 'center', ...options, x: (options.x ?? 0) * ui, y: (options.y ?? 0) * ui, size: (options.size ?? 12) * ui })
   /** A solid band in UI pixels (a Sprite without a texture is a rectangle in its tint). */
   const rect = (x: number, y: number, w: number, h: number, tint: number, alpha = 1, z = PANELS) =>
     game.world.spawn([Position, { x: (x + w / 2) * ui, y: (y + h / 2) * ui, z }], [Sprite, { w: w * ui, h: h * ui, tint, alpha }])

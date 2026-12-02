@@ -31,6 +31,8 @@ game.get(Score).value++
 
 `createGame` options: `capacity` (initial entity capacity, default 16,384; the world doubles it when full) and `fixedDt` (seconds per fixed step, default 1/60).
 
+The renderer takes `background` (the clear color, `0xRRGGBB`) and `pixelArt` (crisp `nearest` filtering for every texture, atlas and font): `webgl2({ background: 0x120d17, pixelArt: true })`.
+
 ## Declaring a game in a .ollin file
 
 Instead of creating the game and loading assets in code, you can declare them once in a `.ollin` file, one directive per line:
@@ -163,7 +165,7 @@ world.spawn(
 )
 ```
 
-- The sprite is centered on `Position` and rotated by `Rotation` if the entity has it.
+- The sprite is centered on `Position` and rotated by `Rotation` if the entity has it. To place it by another point, add `Anchor`: `[Anchor, { x: 0.5, y: 1 }]` puts its bottom center on `Position` (characters standing on the ground), `{ x: 0, y: 0 }` its top-left corner (UI). It turns around that point, and collisions and y-sorting use the anchored box.
 - `frame` picks a cell of a spritesheet (see [Assets](#assets)), counting left to right, top to bottom.
 - `tint` multiplies the image by a color (`0xRRGGBB`). On white art you get exactly that color; on colored art it darkens. Draw things you want to recolor in white or gray.
 - `alpha` fades from 0 (invisible) to 1. `flipX` and `flipY` mirror the image, e.g. to face a character left. They cost nothing.
@@ -186,6 +188,18 @@ Animation.once[e] = 1     // play once and hold the last frame
 ```
 
 With an [atlas](#assets), Aseprite tags are ready-made animations: `[Animation, hero.tags.run]`.
+
+**Shapes.** `Circle` draws a sprite as the ellipse that fits its box, with smooth edges (a circle when `w` equals `h`), solid or textured. `spawnLine` draws a line, and `moveLine` moves it. For anything else, draw it once on a Canvas 2D and use it as a texture:
+
+```ts
+world.spawn([Position, { x: 100, y: 100 }], [Sprite, { w: 24, h: 24, tint: 0xf2c14e }], [Circle])
+const laser = spawnLine(game, 0, 0, 200, 50, { width: 2, tint: 0xb5302a })
+moveLine(laser, x1, y1, x2, y2)
+const star = renderer.createTexture(32, 32, (ctx) => {
+  ctx.fillStyle = '#fff' // white, so tint colors it
+  ctx.beginPath(); /* ...lineTo the points... */ ctx.fill()
+})
+```
 
 ## Size and HiDPI
 
@@ -222,25 +236,37 @@ renderer.additive.add(5) // sprites and particles on z = 5 glow
 
 ```ts
 renderer.screen.add(100)
-spawnText(world, font, 'score 0', { x: 16, y: 16, z: 100 })
+spawnText(game, font, 'score 0', { x: 16, y: 16, z: 100 })
 ```
 
 ## Camera
 
 ```ts
 const camera = game.get(Camera)
-camera.x = player.x; camera.y = player.y   // world point at the center of the screen
+camera.x = 400; camera.y = 300   // world point at the center of the screen
 camera.zoom = 2
 const point = camera.toWorld(input.pointer.x, input.pointer.y) // screen → world
 ```
 
 By default the camera shows world pixels 1:1 with screen pixels, with (0, 0) at the top left. To fit a fixed-size level on any screen, set `camera.zoom = Math.min(game.width / W, game.height / H)` and center the camera on the level, or give the game a fixed [size](#size-and-hidpi).
 
+Most games want it to follow the player, stay inside the level and shake on big hits:
+
+```ts
+camera.follow(player, { lerp: 0.1 })                          // trail the player; 1 (the default) keeps it centered
+camera.follow(player, { deadzone: { width: 80, height: 60 } }) // the player moves freely inside this box first
+camera.bounds = { x: 0, y: 0, width: map.width, height: map.height }
+camera.shake(8)                                               // up to 8 px, fading over 0.3 s
+camera.follow(null)                                           // stop
+```
+
+The camera follows where the entity is drawn, so physics bodies stay smooth, and it stops by itself when the entity is despawned. It lives as long as the game, so a scene that sets `bounds` should set it again (or to `null`) in the scenes that follow.
+
 ## Text
 
 ```ts
 const font = await renderer.loadFont({ family: 'ui-monospace, monospace', size: 32, weight: 'bold' })
-const label = spawnText(world, font, 'hola, niño', { x: 10, y: 10, z: 5, size: 16, tint: 0xf3e6c9, align: 'left' })
+const label = spawnText(game, font, 'hola, niño', { x: 10, y: 10, z: 5, size: 16, tint: 0xf3e6c9, align: 'left' })
 label.set('¿listo?')
 label.tint = 0xf28c28
 label.alpha = 0.5
@@ -256,26 +282,37 @@ label.alpha = 0.5
 ```ts
 const textures = await renderer.loadTextures({
   hero: heroUrl,
-  tiles: [tilesUrl, { frameWidth: 16, frameHeight: 16, filter: 'nearest' }],
+  tiles: [tilesUrl, { frameWidth: 16, frameHeight: 16 }],
 })
 world.spawn([Position], [Sprite, { w: 16, h: 16, texture: textures.tiles, frame: 3 }])
 ```
 
 - You get back an object with the same keys, so a typo is a type error, not a missing image at runtime.
 - `frameWidth`/`frameHeight` turn an image into a grid of frames. `margin` and `spacing` match Tiled's settings.
-- `filter: 'nearest'` keeps pixel art crisp.
+- `filter: 'nearest'` keeps pixel art crisp; `webgl2({ pixelArt: true })` makes it the default for every texture, atlas and font.
 - With Vite, import images (`import heroUrl from './hero.png'`) or use `new URL('./hero.png', import.meta.url).href`.
 
 **Atlases** are packed spritesheets, the JSON and image that Aseprite (File > Export Sprite Sheet, with JSON data) or TexturePacker (JSON hash or array) export. Frames can have any size and be trimmed:
 
 ```ts
-const hero = await renderer.loadAtlas(heroJsonUrl, { filter: 'nearest' })
+const hero = await renderer.loadAtlas(heroJsonUrl)
 world.spawn([Position], [Sprite, hero.sprite('idle 0')], [Animation, hero.tags.run])
 ```
 
 - `hero.sprite(name)` gives the texture, frame and untrimmed size of a frame by its name in the JSON; an unknown name throws.
 - `hero.tags` turns each Aseprite tag into `Animation` values (first frame, count and fps from the frame durations). Tags play forward.
 - `hero.frames[name]` is the frame index, for `Sprite.frame`.
+
+**Loading bars.** `withProgress` waits for several loads like `Promise.all` and tells you each time one finishes. Each load counts once, so pass them separately for a smoother bar, and start the game first so the bar draws:
+
+```ts
+game.start()
+const bar = world.spawn([Position, { x: game.width / 2, y: game.height / 2 }], [Sprite, { w: 0, h: 8, tint: 0x1f9e9a }])
+const [textures, sounds, font] = await withProgress(
+  [renderer.loadTextures({ ... }), game.get(Audio).loadSounds({ ... }), renderer.loadFont()],
+  (done, total) => (Sprite.w[bar] = (300 * done) / total),
+)
+```
 
 ## Input
 
@@ -346,14 +383,23 @@ overlaps(player, spike, 4)                   // shrink both boxes by 4 px per si
 const enemy = hit(player, enemies.entities)  // the first one touching, or -1
 ```
 
-These ignore rotation and check one entity against a list. For walls and floors made of tiles, test the map instead (see [Tiled maps](#tiled-maps)):
+These ignore rotation and check one entity against a list. Boxes follow `Anchor`.
+
+**Clicks and taps.** `entityAt` finds the topmost sprite under a screen point, through the camera (or on [screen layers](#drawing-order-25d-and-screen-layers) as they are), so buttons and clickable units need no math:
 
 ```ts
-const solid = (x: number, y: number) => map.tileAt('walls', x, y) >= 0
-if (!solid(Position.x[e] + dx, Position.y[e] + Sprite.h[e] / 2)) Position.x[e] += dx  // move unless the feet hit a wall
+if (input.pressed.has('Pointer') && entityAt(game, input.pointer.x, input.pointer.y) === startButton) start()
 ```
 
-Moving each axis separately like this lets characters slide along walls. For things that must push, bounce or stack, use physics.
+**Walls and floors made of tiles.** `map.moveAndCollide` moves an entity and stops it against a tile layer, one axis at a time so it slides along walls, in small steps so fast falls never pass through the floor. It tells you which axes were blocked:
+
+```ts
+const hit = map.moveAndCollide(player, vx * dt, vy * dt, 'walls')
+if (hit.y) { grounded = vy > 0; vy = 0 }
+if (hit.x) vx = 0
+```
+
+It works on orthogonal maps, with the sprite's box; a hidden layer makes a good invisible collision layer. For isometric maps or custom rules, test tiles yourself with `map.tileAt` (see [Tiled maps](#tiled-maps)). For things that must push, bounce or stack, use physics.
 
 ## Physics with Rapier
 
@@ -381,17 +427,23 @@ world.spawn(
   let clock = 0
   game.system((dt) => void (Position.x[platform] = 400 + Math.sin((clock += dt)) * 100), 'fixed')
   ```
-- Moving bodies are interpolated automatically (see [Systems and stages](#systems-and-stages)). Make the camera follow `drawnPosition(game, player)`.
+- Moving bodies are interpolated automatically (see [Systems and stages](#systems-and-stages)), and `camera.follow(player)` follows them where they are drawn.
 - Collider sizes are in pixels. `scale` is pixels per meter (Rapier works best with objects of 0.1–10 m), and `gravity` is in m/s².
-- For everything else (impulses, velocities, raycasts, joints), use `game.get(Physics)`: `physics.body(e)` is the entity's Rapier body, `physics.world` is the Rapier world, and `physics.rapier` is the Rapier module.
+- For everything else (impulses, velocities, raycasts, joints), use `game.get(Physics)`: `physics.body(e)` is the entity's Rapier body, `physics.world` is the Rapier world, and `physics.rapier` is the Rapier module. These are Rapier's own objects, so they follow Rapier's versions (marked experimental in the reference).
 - Rapier's type definitions need `"skipLibCheck": true` in `tsconfig.json`, which the Vite templates and `create-ollin` already set.
 
 ## Tiled maps
 
 Make maps in [Tiled](https://www.mapeditor.org): orthogonal or isometric, CSV layer format, with embedded or `.tsj` tilesets. Export them as `.tmj` (JSON).
 
+Load a map once, then spawn it in every scene that uses it. `game.scene` clears the world, so a restart spawns it again without fetching anything:
+
 ```ts
-const map = await loadTilemap(game, new URL('./level.tmj', import.meta.url).href)
+const level = await loadTilemap(game, new URL('./level.tmj', import.meta.url).href) // before the scenes
+```
+
+```ts
+const map = level.spawn() // in the scene
 map.width, map.height, map.tileWidth, map.tileHeight
 map.layers.ground          // tile entities of the "ground" layer
 map.objects.find((o) => o.name === 'player')  // { x, y, z, width, height, properties, ... }
@@ -419,13 +471,18 @@ For enemies that walk around walls, run a breadth-first search over the cells fr
 
 ```ts
 const sound = game.get(Audio)
-const sounds = await sound.load({ jump: jumpUrl, music: musicUrl })
+const sounds = await sound.loadSounds({ jump: jumpUrl, coin: coinUrl })  // or sound.loadSound(url) for one
 sound.play(sounds.jump, { volume: 0.8, rate: 1.2 })
-const stopMusic = sound.play(sounds.music, { loop: true })
-sound.volume = 0.5 // master volume
+sound.play(sounds.coin, { pan: -0.5 })                   // a bit to the left
+const stopMusic = sound.playMusic(musicUrl)              // streamed, loops by default
+sound.volume = 0.5        // master
+sound.musicVolume = 0.3   // music channel: playMusic, and play(..., { music: true })
+sound.soundVolume = 1     // everything else
 ```
 
-Browsers keep audio muted until the first click, tap or key press. The plugin unlocks it then.
+`playMusic` streams long tracks instead of decoding them whole into memory. Two channels under the master volume let a settings menu turn the music down and keep the effects.
+
+Browsers keep audio muted until the first click, tap or key press. The plugin unlocks it then, and starts music that was waiting for it.
 
 ## Devtools
 

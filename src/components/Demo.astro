@@ -52,7 +52,7 @@ const labels: Record<DemoGame, string> = {
     })
     canvas.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }))
     const starter = demo.dataset.game === 'starter'
-    const game = await createGame({ canvas, size: 'auto', plugins: [webgl2({ background: [0.07, 0.05, 0.09, 1] }), input(), ...(starter ? [] : [audio()])] })
+    const game = await createGame({ canvas, size: 'auto', plugins: [webgl2({ background: 0x120d17 }), input(), ...(starter ? [] : [audio()])] })
     const renderer = game.get(Renderer)
     let playing = Promise.resolve()
     const play = (name: string) =>

@@ -107,7 +107,7 @@ Key names are `KeyboardEvent.code` values: `KeyA`, `Space`, `ArrowUp`, `Enter`.
 
 ```ts
 const font = await renderer.loadFont({ family: 'ui-monospace, monospace', size: 32 })
-const score = spawnText(world, font, 'petals 0', { x: 16, y: 16, tint: 0xf28c28 })
+const score = spawnText(game, font, 'petals 0', { x: 16, y: 16, tint: 0xf28c28 })
 score.set('petals 1')
 ```
 
@@ -126,7 +126,7 @@ import.meta.hot?.accept('./game', (m) => m && game.scene(m.play))
 ## Things to try
 
 - Make the xolo faster, or the petals fall in a zig-zag (`Position.x[e] += Math.sin(...)`).
-- Add a sound: add `audio()` to the plugins, then `const sounds = await game.get(Audio).load({ catch: url })` and `game.get(Audio).play(sounds.catch)`.
+- Add a sound: add `audio()` to the plugins, then `const sounds = await game.get(Audio).loadSounds({ catch: url })` and `game.get(Audio).play(sounds.catch)`.
 - Make petals pop when caught: `tween(game, petal, Sprite, { w: 0, h: 0 }, { duration: 0.2, onDone: () => world.despawn(petal) })`.
 - Add a menu scene that starts `play` when `input.pressed.has('Space')`.
 
