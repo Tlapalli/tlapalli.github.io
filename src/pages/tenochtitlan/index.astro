@@ -1,150 +1,303 @@
 ---
-import '@fontsource-variable/unbounded'
+import { Image } from 'astro:assets'
+import Studio from '../../layouts/Studio.astro'
 import { href } from '../../href'
+import art from '../../assets/art/tenochtitlan-game.png'
 
-// Tenochtitlan as a standalone game: the whole window, its own loading bar, no site chrome.
-const title = 'Tenochtitlan · a game by Tlapalli'
-const description =
-  'A side-scrolling action platformer from November 1519 to the night of 30 June 1520, seen from the Mexica side. Four chapters, playable in the browser. Made with Ollin.'
-const ogUrl = new URL(href('/og.jpg'), Astro.site)
+// Spotlight: Tenochtitlan, the biggest game we have made with Ollin, framed like a codex page. The game runs at a fixed
+// 1280x720 (letterboxed) because its HUD and panels are laid out for 16:9.
+const chapters = [
+  { date: '8 November 1519', name: 'The arrival', body: 'The strangers march in along the causeway of Iztapalapa. In the warriors’ yard, you keep training.' },
+  { date: 'May 1520', name: 'Tóxcatl', body: 'During the festival of Tezcatlipoca, Alvarado’s soldiers close the gates of the sacred precinct. Fight your way out.' },
+  { date: 'June 1520', name: 'The uprising', body: 'The city besieges the palace of Axayácatl. Take the rooftops and stop the captain who rides out to break the siege.' },
+  { date: '30 June 1520', name: 'The night', body: 'The invaders slip out along the causeway of Tlacopan in the rain. The bridges are down and the canals fill with canoes.' },
+]
+const features = [
+  { title: 'Tiled maps', body: 'Four levels drawn in Tiled, loaded once and spawned per chapter. Walls, ledges and water are tile layers the game asks with map.tileAt.' },
+  { title: 'A camera that follows', body: 'camera.follow trails the warrior where it is drawn, camera.bounds keeps the view inside the level, and camera.shake sells every hit.' },
+  { title: 'Parallax', body: 'Sky, volcanoes, lake and city are four Tiling sprites on screen layers, each scrolling at its own speed.' },
+  { title: 'Aseprite animation', body: 'The eagle warrior runs, jumps, strikes and throws from a packed atlas, with its tags as ready animations.' },
+  { title: 'GPU particles and glow', body: 'Torch fire, rain, sparks and splashes are particle bursts on additive layers, with no work for the CPU each frame.' },
+  { title: 'Panels and text', body: 'Story cards and tutorials are nine-slice panels with bitmap text, accents included: Tóxcatl, Axayácatl, Cuitláhuac.' },
+  { title: 'Hierarchy and tweens', body: 'Flames ride their torches and the captain carries his health bar with attach; fades and pops are tweens.' },
+  { title: 'Every input', body: 'Keyboard, gamepad and touch, read as plain state each frame, with input.pressed for jumps and strikes.' },
+]
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0a0c" />
-    <link rel="icon" href={href('/favicon.png')} type="image/png" />
-    <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogUrl} />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <canvas tabindex="0" aria-label="Tenochtitlan, a playable game"></canvas>
-    <div class="loading" role="status">
-      <strong>Tenochtitlan</strong>
-      <div class="bar"><span></span></div>
-      <p>Loading…</p>
+<Studio
+  title="Tenochtitlan · a game made with Ollin"
+  description="A side-scrolling action platformer from November 1519 to the night of 30 June 1520, seen from the Mexica side. Four chapters, playable in the browser, made with Ollin."
+>
+  <section class="section intro">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="eyebrow">Spotlight · what Ollin can do today</span>
+        <h1>Tenochtitlan</h1>
+        <p>From the arrival of the strangers to the night the city drove them out, seen from the Mexica side. An action platformer in four chapters, made with the engine as it ships on npm today.</p>
+      </header>
+
+      <div class="codex">
+        <div class="greca" aria-hidden="true"></div>
+        <div class="stage">
+          <canvas tabindex="0" aria-label="Tenochtitlan, a playable game"></canvas>
+          <div class="loading" role="status">
+            <Image src={art} alt="" widths={[1280]} sizes="100vw" class="poster" />
+            <div class="loading-copy">
+              <div class="bar"><span></span></div>
+              <p>Loading the city…</p>
+            </div>
+          </div>
+        </div>
+        <div class="greca flip" aria-hidden="true"></div>
+      </div>
+      <div class="under">
+        <p>Arrows or A / D to move · Z, K or space to jump · X or J to strike · C or L to throw a dart. A gamepad and touch work too. Sound on.</p>
+        <button type="button" class="btn btn-ghost fullscreen" hidden>Full screen</button>
+      </div>
     </div>
-    <nav class="chrome">
-      <a href={href('/')} aria-label="Back to Tlapalli">← Tlapalli</a>
-      <button type="button" class="fullscreen" hidden>Full screen</button>
-    </nav>
+  </section>
 
-    <script>
-      import { audio, createGame, debug, input, webgl2 } from '@tlapalli/ollin'
-      import { loadAssets } from '../../tenochtitlan/assets'
+  <section class="section paper">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="eyebrow">Four chapters</span>
+        <h2>1519 – 1520</h2>
+        <p>Each chapter opens with the history it is built on. The warrior is fictional; the city, the dates and the people are not.</p>
+      </header>
+      <ol class="chapters">
+        {chapters.map((c, i) => (
+          <li>
+            <span class="glyph" aria-hidden="true">{['I', 'II', 'III', 'IV'][i]}</span>
+            <time>{c.date}</time>
+            <h3>{c.name}</h3>
+            <p>{c.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
-      const canvas = document.querySelector('canvas')!
-      const loading = document.querySelector<HTMLElement>('.loading')!
-      const bar = loading.querySelector<HTMLElement>('.bar span')!
-      // Arrow keys and space play the game instead of scrolling.
-      addEventListener('keydown', (e) => {
-        if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault()
-      })
-      const full = document.querySelector<HTMLButtonElement>('.fullscreen')!
-      if (document.fullscreenEnabled) {
-        full.hidden = false
-        full.addEventListener('click', () => void document.documentElement.requestFullscreen())
-      }
+  <div class="greca" aria-hidden="true"></div>
 
-      // The HUD and panels are laid out for 16:9, so the game keeps that shape and letterboxes on other screens.
-      const game = await createGame({ canvas, size: { width: 1280, height: 720 }, plugins: [webgl2({ background: 0x0b0a0c, pixelArt: true }), input(), audio(), debug()] })
-      try {
-        await loadAssets(game, (done, total) => (bar.style.width = `${(done / total) * 100}%`))
-      } catch (error) {
-        loading.querySelector('p')!.textContent = 'The game could not load. Try reloading the page.'
-        throw error
-      }
-      const { title } = await import('../../tenochtitlan/scenes')
-      await game.scene(title)
-      loading.hidden = true
-      canvas.focus({ preventScroll: true })
-      game.start()
-    </script>
+  <section class="section">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="eyebrow">Made with Ollin</span>
+        <h2>What the engine does here</h2>
+        <p>All of Tenochtitlan is one game file of about 870 lines on <code>@tlapalli/ollin</code>. Everything else is the engine.</p>
+      </header>
+      <ul class="features">
+        {features.map((f) => <li class="card"><h3>{f.title}</h3><p>{f.body}</p></li>)}
+      </ul>
+      <div class="actions">
+        <a class="btn btn-primary" href={href('/docs/getting-started/')}>Make your own game</a>
+        <a class="btn btn-ghost" href="https://github.com/Tlapalli/ollin/tree/main/examples/tenochtitlan">Read its code</a>
+      </div>
+    </div>
+  </section>
+</Studio>
 
-    <style>
-      html,
-      body {
-        margin: 0;
-        height: 100%;
-        background: #0b0a0c;
-        overflow: hidden;
-        color: #f3e6c9;
-        font: 500 0.9rem/1.4 system-ui, sans-serif;
-      }
-      canvas {
-        display: block;
-        width: 100vw;
-        height: 100dvh;
-        touch-action: none;
-        outline: none;
-      }
-      .loading {
-        position: fixed;
-        inset: 0;
-        display: grid;
-        place-content: center;
-        gap: 1rem;
-        text-align: center;
-        background: #0b0a0c;
-      }
-      .loading[hidden] {
-        display: none;
-      }
-      .loading strong {
-        font: 700 clamp(1.6rem, 6vw, 3rem) / 1 'Unbounded Variable', system-ui, sans-serif;
-        letter-spacing: 0.04em;
-      }
-      .bar {
-        width: min(320px, 70vw);
-        height: 6px;
-        margin-inline: auto;
-        background: rgb(243 230 201 / 0.15);
-        border-radius: 3px;
-        overflow: hidden;
-      }
-      .bar span {
-        display: block;
-        width: 0;
-        height: 100%;
-        background: #f28c28;
-        transition: width 0.15s;
-      }
-      .loading p {
-        margin: 0;
-        color: #9a8c9f;
-      }
-      .chrome {
-        position: fixed;
-        right: max(12px, env(safe-area-inset-right));
-        bottom: max(10px, env(safe-area-inset-bottom));
-        display: flex;
-        gap: 8px;
-        opacity: 0.55;
-        transition: opacity 0.2s;
-      }
-      .chrome:hover,
-      .chrome:focus-within {
-        opacity: 1;
-      }
-      .chrome a,
-      .chrome button {
-        font: inherit;
-        color: inherit;
-        text-decoration: none;
-        background: rgb(11 10 12 / 0.7);
-        border: 1px solid rgb(243 230 201 / 0.2);
-        border-radius: 999px;
-        padding: 0.3rem 0.8rem;
-        cursor: pointer;
-      }
-    </style>
-  </body>
-</html>
+<script>
+  import { audio, createGame, debug, input, webgl2 } from '@tlapalli/ollin'
+  import { loadAssets } from '../../tenochtitlan/assets'
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.stage canvas')!
+  const stage = document.querySelector<HTMLElement>('.stage')!
+  const loading = stage.querySelector<HTMLElement>('.loading')!
+  const bar = loading.querySelector<HTMLElement>('.bar span')!
+  // Arrow keys and space play the game instead of scrolling the page while the game has focus.
+  canvas.addEventListener('keydown', (e) => {
+    if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Enter') e.preventDefault()
+  })
+  canvas.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }))
+  const full = document.querySelector<HTMLButtonElement>('.fullscreen')!
+  if (document.fullscreenEnabled) {
+    full.hidden = false
+    full.addEventListener('click', () => void stage.requestFullscreen().then(() => canvas.focus()))
+  }
+
+  const game = await createGame({ canvas, size: { width: 1280, height: 720 }, plugins: [webgl2({ background: 0x0b0a0c, pixelArt: true }), input(), audio(), debug()] })
+  try {
+    await loadAssets(game, (done, total) => (bar.style.width = `${(done / total) * 100}%`))
+  } catch (error) {
+    loading.querySelector('p')!.textContent = 'The game could not load. Try reloading the page.'
+    throw error
+  }
+  const { title } = await import('../../tenochtitlan/scenes')
+  await game.scene(title)
+  loading.hidden = true
+  game.start()
+</script>
+
+<style>
+  .intro {
+    padding-bottom: clamp(2.5rem, 6vw, 4rem);
+  }
+  .intro h1 {
+    font-size: clamp(2.6rem, 7vw, 5rem);
+  }
+
+  /* The game sits on a codex page: red and black ink borders, a step-fret band above and below, jade corners. */
+  .codex {
+    position: relative;
+    border: 3px solid var(--tlilli);
+    outline: 4px solid var(--tlapalli);
+    outline-offset: 4px;
+    border-radius: 4px;
+    background: var(--amatl);
+    margin: 10px;
+    box-shadow: 0 40px 90px -40px rgb(242 140 40 / 0.45);
+  }
+  .codex::before,
+  .codex::after {
+    content: '';
+    position: absolute;
+    top: -17px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--xihuitl);
+    border: 3px solid var(--tlilli);
+    box-shadow: inset 0 0 0 3px var(--amatl);
+    z-index: 1;
+  }
+  .codex::before {
+    left: -17px;
+  }
+  .codex::after {
+    right: -17px;
+  }
+  .greca.flip {
+    transform: scaleY(-1);
+  }
+  .stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #0b0a0c;
+  }
+  .stage:fullscreen {
+    aspect-ratio: auto;
+  }
+  .stage canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    outline: none;
+  }
+  .loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: end center;
+  }
+  .loading[hidden] {
+    display: none;
+  }
+  .loading :global(.poster) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+    filter: brightness(0.45) saturate(0.8);
+  }
+  .loading-copy {
+    position: relative;
+    display: grid;
+    gap: 0.6rem;
+    justify-items: center;
+    padding-bottom: 12%;
+  }
+  .bar {
+    width: min(320px, 60vw);
+    height: 6px;
+    background: rgb(243 230 201 / 0.2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--cempa);
+    transition: width 0.15s;
+  }
+  .loading p {
+    color: var(--amatl);
+    font-weight: 600;
+  }
+  .under {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.6rem;
+  }
+  .under p {
+    color: var(--ink-3);
+    font-size: 0.92rem;
+    max-width: 70ch;
+  }
+
+  .chapters {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1.25rem;
+  }
+  .chapters li {
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+    padding: 1.4rem;
+    border: 2px solid var(--tlilli);
+    border-top: 6px solid var(--tlapalli);
+    background: rgb(255 255 255 / 0.35);
+  }
+  .glyph {
+    font: 700 0.8rem/1 var(--display);
+    color: var(--tlapalli);
+    letter-spacing: 0.12em;
+  }
+  .chapters time {
+    font-size: 0.85rem;
+    color: #6b5a52;
+  }
+  .chapters h3 {
+    font-size: 1.3rem;
+    color: var(--tlilli);
+  }
+
+  .features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+  .features li {
+    padding: 1.3rem 1.4rem;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+  .features h3 {
+    font-size: 1.05rem;
+    color: var(--cempa);
+  }
+  .features p {
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+</style>
