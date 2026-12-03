@@ -570,3 +570,36 @@ Ollin is built to keep the main thread free. At 20,000 moving sprites it spends 
 - Create queries once, outside systems.
 - Share textures: put sprites that appear together in one spritesheet, so they draw in one call. The devtools show the number of draw calls.
 - Use the devtools' ms per frame, not fps. A frame at 60 fps may be using 2 ms or 15 ms of its 16.6 ms budget.
+## Desktop and mobile apps
+
+An Ollin game is a static web page, so the usual web-app wrappers turn it into an app with no change to the game. Both were tested with a fresh `npm create ollin` game.
+
+**Desktop with [Tauri](https://tauri.app)** (macOS, Windows, Linux; needs [Rust](https://www.rust-lang.org/tools/install)). The app uses the system's web view, so it stays small: about 10 MB on macOS.
+
+```bash
+npm install -D @tauri-apps/cli
+npx tauri init --ci --app-name my-game --window-title "My game" --frontend-dist ../dist \
+  --dev-url http://localhost:5173 --before-dev-command "npm run dev" --before-build-command "npm run build"
+```
+
+In `src-tauri/tauri.conf.json`, replace the placeholder `identifier` (`com.tauri.dev`) with your own (`com.yourstudio.mygame`) and set the window size under `app.windows`. Then `npx tauri dev` runs the game in a window with hot reload, and `npx tauri build` makes the installer. Build each platform on that platform.
+
+**iOS and Android with [Capacitor](https://capacitorjs.com)** (iOS needs a Mac with Xcode; Android needs Android Studio):
+
+```bash
+npm install @capacitor/core@8 @capacitor/ios@8
+npm install -D @capacitor/cli@8
+npx cap init "My game" com.yourstudio.mygame --web-dir dist
+npm run build
+npx cap add ios
+npx cap open ios   # build and run from Xcode
+```
+
+Keep the three `@capacitor` packages on the same version. In December 2026, version 9.0.0 of `@capacitor/ios` would not build: Xcode could not find its Swift package. Version 8 works. Add this to `capacitor.config.ts` so the game stays clear of the status bar and the home indicator, on your background color:
+
+```ts
+ios: { contentInset: 'always' },
+backgroundColor: '#120d17',
+```
+
+After each change to the game, run `npm run build && npx cap sync`. Android works the same way with `@capacitor/android` and `npx cap add android`; we have tested iOS so far. Consoles are not supported: they need their own SDKs, which no web engine ships.
