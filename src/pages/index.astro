@@ -7,6 +7,7 @@ import hero from '../assets/art/hero-studio.jpg'
 import xoloArt from '../assets/art/xolo-game.jpg'
 import ocelotlArt from '../assets/art/ocelotl-game.png'
 import mictlanArt from '../assets/art/mictlan-game.png'
+import tenochtitlanArt from '../assets/art/tenochtitlan-game.png'
 import engineArt from '../assets/art/ollin-engine.jpg'
 import craftArt from '../assets/art/studio-craft.jpg'
 
@@ -92,6 +93,15 @@ const games = [
           ))}
         </div>
       </div>
+      <a class="feature card" href={href('/tenochtitlan/')}>
+        <Image src={tenochtitlanArt} alt="Tenochtitlan in play: an eagle warrior runs through the city's training yard, with the Templo Mayor and the volcanoes behind" widths={[640, 1280]} sizes="(max-width: 900px) 100vw, 640px" class="pixel" />
+        <div class="feature-copy">
+          <span class="eyebrow">Full game · on its own page</span>
+          <h3>Tenochtitlan</h3>
+          <p>From the arrival of the strangers in November 1519 to the night of 30 June 1520, when the city drove them out, seen from the Mexica side. An action platformer in four chapters, with a captain to beat and canoes to ride.</p>
+          <span class="btn btn-primary">Play full screen ▸</span>
+        </div>
+      </a>
     </div>
   </section>
 
@@ -299,6 +309,40 @@ const games = [
   }
   @media (max-width: 900px) {
     .game {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .feature {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    text-decoration: none;
+  }
+  .feature :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+  }
+  .feature-copy {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    padding: clamp(1.4rem, 3vw, 2.4rem);
+  }
+  .feature-copy h3 {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+  }
+  .feature-copy p {
+    color: var(--ink-2);
+  }
+  .feature:hover .btn-primary {
+    background: var(--tlapalli-bright);
+  }
+  @media (max-width: 900px) {
+    .feature {
       grid-template-columns: minmax(0, 1fr);
     }
   }
