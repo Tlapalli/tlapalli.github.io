@@ -131,3 +131,5 @@ import.meta.hot?.accept('./game', (m) => m && game.scene(m.play))
 - Add a menu scene that starts `play` when `input.pressed.has('Space')`.
 
 Then read [the guide](../guide/) for everything else: animation, cameras, tile maps, physics, particles and more. For a bigger example, see [`examples/xolo`](https://github.com/Tlapalli/ollin/tree/main/examples/xolo) in the Ollin repository: a menu, three levels, enemies and lives.
+
+Stuck, or made something? Ask or share it in [GitHub Discussions](https://github.com/Tlapalli/ollin/discussions).

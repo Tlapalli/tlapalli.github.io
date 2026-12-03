@@ -3,7 +3,7 @@ title: Guide
 description: How each part of Ollin works, with the code to use it.
 ---
 
-How each part of Ollin works, with the code to use it. New here? Start with [Getting started](../getting-started/). Every function also has documentation in its type definitions, so your editor shows it on hover.
+How each part of Ollin works, with the code to use it. New here? Start with [Getting started](../getting-started/). Every function also has documentation in its type definitions, so your editor shows it on hover. Using an AI assistant? Point it at [`/llms-full.txt`](../../llms-full.txt): Getting started, this guide and the API reference in one file. Questions go to [GitHub Discussions](https://github.com/Tlapalli/ollin/discussions).
 
 ## The game, plugins and resources
 
@@ -277,6 +277,54 @@ label.alpha = 0.5
 - Each character is a sprite, so text sorts, tints and fades like any sprite. `text.entities` lists those sprites.
 - `align: 'center'` or `'right'` aligns each line on `x`. `\n` starts a new line.
 
+## Menus and UI
+
+Two ways, and most games use both.
+
+**Inside the game, with sprites:** title screens, pause menus, dialog boxes, HUDs. Put them on a screen layer so they ignore the camera, draw panels with `NineSlice` and labels with `spawnText`, and find what was clicked or tapped with `entityAt`:
+
+```ts
+const UI = 100
+renderer.screen.add(UI).add(UI + 1)
+const play = world.spawn(
+  [Position, { x: game.width / 2, y: 400, z: UI }],
+  [Sprite, { w: 240, h: 64, texture: textures.panel }],
+  [NineSlice, { left: 12, right: 12, top: 12, bottom: 12 }],
+)
+spawnText(game, font, 'Play', { x: game.width / 2, y: 384, z: UI + 1, align: 'center' })
+
+game.system(() => {
+  const hovered = entityAt(game, input.pointer.x, input.pointer.y) === play
+  Sprite.tint[play] = hovered ? 0xf28c28 : 0xffffff
+  if (hovered && input.pressed.has('Pointer')) void game.scene(level)
+})
+```
+
+Labels go one layer above their panels: on the same z, sprites draw by texture first. This UI scales and letterboxes with the game, looks like the rest of it, and works with the gamepad if you move a highlight with `input.pressed`.
+
+**On top of the game, with HTML:** inventories, shops, settings, scrolling lists, text fields, leaderboards. The browser already does layout, scrolling, fonts, text input and accessibility better than any game UI, so put a `<div>` over the canvas and show it when you need it:
+
+```html
+<div class="stage" style="position: relative">
+  <canvas></canvas>
+  <form class="shop" hidden style="position: absolute; inset: 10%">...</form>
+</div>
+```
+
+```ts
+const shop = document.querySelector<HTMLFormElement>('.shop')!
+let paused = false
+game.system(() => {
+  if (input.pressed.has('KeyI')) shop.hidden = paused = !paused
+  if (paused) return
+  // ... gameplay
+})
+// Keys typed in a text field must not also move the player: the input plugin listens on the window.
+shop.addEventListener('keydown', (e) => e.stopPropagation())
+```
+
+Read and write game state from the DOM like from any other code (`run.coins`, a component field). Keep per-frame updates in the game; the DOM is for things that change when the player acts.
+
 ## Assets
 
 ```ts
@@ -466,6 +514,22 @@ map.cols, map.rows              // grid size in cells
 On isometric maps these work on the diamond cells, so test a character's feet (`y + h / 2`), not its center: tall tiles like walls and trees grow upward from their cell. A despawned tile reads as -1, so breakable walls work by despawning them.
 
 For enemies that walk around walls, run a breadth-first search over the cells from the player's cell and send each enemy to the neighbor cell one step closer (`examples/ocelotl` in the engine repo does this in about 40 lines).
+
+**Placing things in Tiled.** Put enemies, pickups, doors and the player's start on an object layer, give each object a class (`enemy`, `coin`) and custom properties, and spawn them in the scene. That way levels are edited in Tiled, not in code:
+
+```ts
+const map = level.spawn()
+for (const o of map.objects) {
+  // x, y is the object's top-left corner as in Tiled (bottom-left for tile objects); z is its layer's z.
+  const x = o.x + o.width / 2
+  const y = o.y + o.height / 2
+  if (o.type === 'enemy') spawnEnemy(x, y, Number(o.properties.speed ?? 40))
+  if (o.type === 'coin') world.spawn([Position, { x, y, z: o.z }], [Sprite, { w: 16, h: 16, texture: textures.coin }], [Coin])
+}
+const start = map.objects.find((o) => o.name === 'player')!
+```
+
+Properties keep Tiled's types (numbers, booleans, strings). `examples/tenochtitlan` places all its enemies, torches, canoes, checkpoints and the boss this way.
 
 ## Audio
 
